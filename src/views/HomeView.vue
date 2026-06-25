@@ -27,9 +27,11 @@ const highlights = [
         schnellen Zugriff auf die wichtigsten Bereiche.
       </p>
 
-      <div class="d-flex flex-wrap gap-2">
+      <div class="d-grid gap-2 d-sm-flex">
         <RouterLink class="btn btn-primary rounded-pill px-4" to="/profil">Zum Profil</RouterLink>
-        <RouterLink class="btn btn-outline-secondary rounded-pill px-4" to="/ueber-uns">Über uns</RouterLink>
+        <RouterLink class="btn btn-outline-secondary rounded-pill px-4" to="/ueber-uns"
+          >Über uns</RouterLink
+        >
       </div>
     </section>
 

@@ -41,7 +41,12 @@ const contactChannels = [
               </div>
               <div class="col-12">
                 <label for="contactMail" class="form-label fw-semibold">E-Mail</label>
-                <input id="contactMail" type="email" class="form-control" placeholder="name@example.com" />
+                <input
+                  id="contactMail"
+                  type="email"
+                  class="form-control"
+                  placeholder="name@example.com"
+                />
               </div>
               <div class="col-12">
                 <label for="contactMessage" class="form-label fw-semibold">Nachricht</label>
@@ -52,8 +57,10 @@ const contactChannels = [
                   placeholder="Wie koennen wir helfen?"
                 ></textarea>
               </div>
-              <div class="col-12">
-                <button type="button" class="btn btn-primary rounded-pill px-4">Nachricht senden</button>
+              <div class="col-12 d-grid d-sm-flex">
+                <button type="button" class="btn btn-primary rounded-pill px-4">
+                  Nachricht senden
+                </button>
               </div>
             </form>
           </div>

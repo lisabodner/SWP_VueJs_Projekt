@@ -5,11 +5,10 @@ import UeberUnsView from '../views/UeberUnsView.vue'
 import ContactView from '../views/ContactView.vue'
 import LoginView from '../views/LoginView.vue'
 import RegistrierungView from '../views/RegistrierungView.vue'
-
-const routePlaceholder = {
-  template:
-    '<div class="alert alert-light border">Diese View-Komponente ist noch nicht erstellt. Der Link ist bereits vorbereitet.</div>',
-}
+import ProfilView from '../views/ProfilView.vue'
+import TerminUeberblickView from '../views/TerminUeberblickView.vue'
+import ChatView from '../views/ChatView.vue'
+import { useAppData } from '@/services/AppData'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -20,8 +19,21 @@ const router = createRouter({
     { path: '/kontakt', name: 'kontakt', component: ContactView },
     { path: '/login', name: 'login', component: LoginView },
     { path: '/registrierung', name: 'registrierung', component: RegistrierungView },
-    { path: '/profil', name: 'profil', component: routePlaceholder },
+    { path: '/profil', name: 'profil', component: ProfilView },
+    { path: '/termin-ueberblick', name: 'termin-ueberblick', component: TerminUeberblickView },
+    { path: '/chat', name: 'chat', component: ChatView },
   ],
+})
+
+router.beforeEach((to) => {
+  const appData = useAppData()
+  const needsAuth = to.path === '/profil' || to.path === '/termin-ueberblick' || to.path === '/chat'
+
+  if (needsAuth && !appData.currentUser) {
+    return { path: '/login', query: { redirect: to.fullPath } }
+  }
+
+  return true
 })
 
 export default router
