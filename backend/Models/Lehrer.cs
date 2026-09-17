@@ -1,16 +1,13 @@
-﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations;
-using System.Text;
+﻿using System.ComponentModel.DataAnnotations;
 
-namespace Models {
-    public class Lehrer {
-        [Key]
-        public int PersonalNummer { get; set; }
-        public string Vorname { get; set; }
-        public string Nachname { get; set; }
-        public string Email { get; set; }
-        public List<Lesson> Stundenplan { get; set; }
+namespace Backend.Models;
 
-    }
+public class Lehrer
+{
+    [Key]
+    public int PersonalNummer { get; set; }
+    public string Vorname { get; set; } = string.Empty;
+    public string Nachname { get; set; } = string.Empty;
+    public string Email { get; set; } = string.Empty;
+    public List<Lesson> Stundenplan { get; set; } = [];
 }

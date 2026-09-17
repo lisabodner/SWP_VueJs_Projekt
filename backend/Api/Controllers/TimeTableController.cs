@@ -1,10 +1,8 @@
-﻿using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using Models;
-using ORM.Services;
+﻿using Microsoft.AspNetCore.Mvc;
+using Backend.Models;
+using Backend.ORM;
 
-namespace WebAPI.Controllers {
+namespace Backend.Api.Controllers {
     [Route("api/timetable")]
     [ApiController]
     public class TimeTableController(DbManager _dbManager) : ControllerBase {

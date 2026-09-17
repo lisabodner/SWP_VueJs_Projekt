@@ -1,10 +1,8 @@
-﻿using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using Models;
-using ORM.Services;
+﻿using Microsoft.AspNetCore.Mvc;
+using Backend.Models;
+using Backend.ORM;
 
-namespace WebAPI.Controllers {
+namespace Backend.Api.Controllers {
     [Route("api/users")]
     [ApiController]
     public class UserController(DbManager _dbManager) : ControllerBase {
@@ -56,7 +54,7 @@ namespace WebAPI.Controllers {
             
             return CreatedAtAction(
                 nameof(GetUserById),
-                new { id = user.UserId },
+                new { id = user.Id },
                 user
             );
         }

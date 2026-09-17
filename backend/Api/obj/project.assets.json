@@ -1,5 +1,5 @@
 {
-  "version": 3,
+  "version": 4,
   "targets": {
     "net10.0": {
       "Microsoft.AspNetCore.OpenApi/10.0.7": {
@@ -721,43 +721,36 @@
     ]
   },
   "packageFolders": {
-    "C:\\Users\\fabia\\.nuget\\packages\\": {},
-    "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages": {}
+    "/Users/lisab/.nuget/packages/": {}
   },
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "C:\\Users\\fabia\\Desktop\\HTLinn\\SWP\\WEB\\VueJs\\backend\\Api\\Api.csproj",
+      "projectUniqueName": "/Users/lisab/Library/CloudStorage/OneDrive-Persönlich/Dokumente/HTL 2026.27/SWP/VogtH/SWP_VueJs_Projekt/backend/Api/Api.csproj",
       "projectName": "Api",
-      "projectPath": "C:\\Users\\fabia\\Desktop\\HTLinn\\SWP\\WEB\\VueJs\\backend\\Api\\Api.csproj",
-      "packagesPath": "C:\\Users\\fabia\\.nuget\\packages\\",
-      "outputPath": "C:\\Users\\fabia\\Desktop\\HTLinn\\SWP\\WEB\\VueJs\\backend\\Api\\obj\\",
+      "projectPath": "/Users/lisab/Library/CloudStorage/OneDrive-Persönlich/Dokumente/HTL 2026.27/SWP/VogtH/SWP_VueJs_Projekt/backend/Api/Api.csproj",
+      "packagesPath": "/Users/lisab/.nuget/packages/",
+      "outputPath": "/Users/lisab/Library/CloudStorage/OneDrive-Persönlich/Dokumente/HTL 2026.27/SWP/VogtH/SWP_VueJs_Projekt/backend/Api/obj/",
       "projectStyle": "PackageReference",
-      "fallbackFolders": [
-        "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
-      ],
       "configFilePaths": [
-        "C:\\Users\\fabia\\AppData\\Roaming\\NuGet\\NuGet.Config",
-        "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
-        "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
+        "/Users/lisab/.nuget/NuGet/NuGet.Config"
       ],
       "originalTargetFrameworks": [
         "net10.0"
       ],
       "sources": {
-        "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
-        "C:\\Program Files\\dotnet\\library-packs": {},
         "https://api.nuget.org/v3/index.json": {}
       },
       "frameworks": {
         "net10.0": {
+          "framework": "net10.0",
           "targetAlias": "net10.0",
           "projectReferences": {
-            "C:\\Users\\fabia\\Desktop\\HTLinn\\SWP\\WEB\\VueJs\\backend\\Models\\Models.csproj": {
-              "projectPath": "C:\\Users\\fabia\\Desktop\\HTLinn\\SWP\\WEB\\VueJs\\backend\\Models\\Models.csproj"
+            "/Users/lisab/Library/CloudStorage/OneDrive-Persönlich/Dokumente/HTL 2026.27/SWP/VogtH/SWP_VueJs_Projekt/backend/Models/Models.csproj": {
+              "projectPath": "/Users/lisab/Library/CloudStorage/OneDrive-Persönlich/Dokumente/HTL 2026.27/SWP/VogtH/SWP_VueJs_Projekt/backend/Models/Models.csproj"
             },
-            "C:\\Users\\fabia\\Desktop\\HTLinn\\SWP\\WEB\\VueJs\\backend\\ORM\\ORM.csproj": {
-              "projectPath": "C:\\Users\\fabia\\Desktop\\HTLinn\\SWP\\WEB\\VueJs\\backend\\ORM\\ORM.csproj"
+            "/Users/lisab/Library/CloudStorage/OneDrive-Persönlich/Dokumente/HTL 2026.27/SWP/VogtH/SWP_VueJs_Projekt/backend/ORM/ORM.csproj": {
+              "projectPath": "/Users/lisab/Library/CloudStorage/OneDrive-Persönlich/Dokumente/HTL 2026.27/SWP/VogtH/SWP_VueJs_Projekt/backend/ORM/ORM.csproj"
             }
           }
         }
@@ -772,10 +765,11 @@
         "auditLevel": "low",
         "auditMode": "all"
       },
-      "SdkAnalysisLevel": "10.0.100"
+      "SdkAnalysisLevel": "10.0.300"
     },
     "frameworks": {
       "net10.0": {
+        "framework": "net10.0",
         "targetAlias": "net10.0",
         "dependencies": {
           "Microsoft.AspNetCore.OpenApi": {
@@ -806,7 +800,7 @@
             "privateAssets": "all"
           }
         },
-        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.104/PortableRuntimeIdentifierGraph.json",
+        "runtimeIdentifierGraphPath": "/usr/local/share/dotnet/sdk/10.0.301/PortableRuntimeIdentifierGraph.json",
         "packagesToPrune": {
           "Microsoft.AspNetCore": "(,10.0.32767]",
           "Microsoft.AspNetCore.Antiforgery": "(,10.0.32767]",
@@ -1223,5 +1217,17 @@
         }
       }
     }
-  }
+  },
+  "logs": [
+    {
+      "code": "NU1903",
+      "level": "Warning",
+      "warningLevel": 1,
+      "message": "Das Paket \"Microsoft.OpenApi\" 2.4.1 weist eine bekannte hoch Schweregrad-Sicherheitsanfälligkeit auf, https://github.com/advisories/GHSA-v5pm-xwqc-g5wc.",
+      "libraryId": "Microsoft.OpenApi",
+      "targetGraphs": [
+        "net10.0"
+      ]
+    }
+  ]
 }

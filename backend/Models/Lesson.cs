@@ -1,13 +1,10 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+﻿namespace Backend.Models;
 
-namespace Models {
-    public class Lesson {
-        public int Id { get; set; }
-        public DateTime StartTime { get; set; }
-        public DateTime EndTime { get; set; }
-        public string Subject { get; set; }
-
-    }
+public class Lesson
+{
+    public int Id { get; set; }
+    public string ClassId { get; set; } = string.Empty;
+    public DateTime StartTime { get; set; }
+    public DateTime EndTime { get; set; }
+    public string Subject { get; set; } = string.Empty;
 }
