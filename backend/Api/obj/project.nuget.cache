@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "dgSpecHash": "ic2d/39emaQ=",
+  "dgSpecHash": "mcT9+z0RMvA=",
   "success": true,
   "projectFilePath": "/Users/lisab/Library/CloudStorage/OneDrive-Persönlich/Dokumente/HTL 2026.27/SWP/VogtH/SWP_VueJs_Projekt/backend/Api/Api.csproj",
   "expectedPackageFiles": [
@@ -22,7 +22,7 @@
     {
       "code": "NU1903",
       "level": "Warning",
-      "message": "Das Paket \"Microsoft.OpenApi\" 2.4.1 weist eine bekannte hoch Schweregrad-Sicherheitsanfälligkeit auf, https://github.com/advisories/GHSA-v5pm-xwqc-g5wc.",
+      "message": "Das Paket \"Microsoft.OpenApi\" 2.4.1 weist eine bekannte Hoch Schweregrad-Sicherheitsanfälligkeit auf, https://github.com/advisories/GHSA-v5pm-xwqc-g5wc.",
       "projectPath": "/Users/lisab/Library/CloudStorage/OneDrive-Persönlich/Dokumente/HTL 2026.27/SWP/VogtH/SWP_VueJs_Projekt/backend/Api/Api.csproj",
       "warningLevel": 1,
       "filePath": "/Users/lisab/Library/CloudStorage/OneDrive-Persönlich/Dokumente/HTL 2026.27/SWP/VogtH/SWP_VueJs_Projekt/backend/Api/Api.csproj",
