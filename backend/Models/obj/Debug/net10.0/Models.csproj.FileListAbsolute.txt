@@ -1,23 +1,31 @@
-C:/Users/fabia/Desktop/HTLinn/SWP/WEB/VueJs/backend/Models/bin/Debug/net10.0/Models.deps.json
-C:/Users/fabia/Desktop/HTLinn/SWP/WEB/VueJs/backend/Models/bin/Debug/net10.0/Models.dll
-C:/Users/fabia/Desktop/HTLinn/SWP/WEB/VueJs/backend/Models/bin/Debug/net10.0/Models.pdb
-C:/Users/fabia/Desktop/HTLinn/SWP/WEB/VueJs/backend/Models/obj/Debug/net10.0/Models.GeneratedMSBuildEditorConfig.editorconfig
-C:/Users/fabia/Desktop/HTLinn/SWP/WEB/VueJs/backend/Models/obj/Debug/net10.0/Models.AssemblyInfoInputs.cache
-C:/Users/fabia/Desktop/HTLinn/SWP/WEB/VueJs/backend/Models/obj/Debug/net10.0/Models.AssemblyInfo.cs
-C:/Users/fabia/Desktop/HTLinn/SWP/WEB/VueJs/backend/Models/obj/Debug/net10.0/Models.csproj.CoreCompileInputs.cache
-C:/Users/fabia/Desktop/HTLinn/SWP/WEB/VueJs/backend/Models/obj/Debug/net10.0/Models.dll
-C:/Users/fabia/Desktop/HTLinn/SWP/WEB/VueJs/backend/Models/obj/Debug/net10.0/refint/Models.dll
-C:/Users/fabia/Desktop/HTLinn/SWP/WEB/VueJs/backend/Models/obj/Debug/net10.0/Models.pdb
-C:/Users/fabia/Desktop/HTLinn/SWP/WEB/VueJs/backend/Models/obj/Debug/net10.0/ref/Models.dll
-/Users/lisab/Library/CloudStorage/OneDrive-Persönlich/Dokumente/HTL 2026.27/SWP/VogtH/SWP_VueJs_Projekt/backend/Models/bin/Debug/net10.0/Models.deps.json
-/Users/lisab/Library/CloudStorage/OneDrive-Persönlich/Dokumente/HTL 2026.27/SWP/VogtH/SWP_VueJs_Projekt/backend/Models/bin/Debug/net10.0/Models.dll
-/Users/lisab/Library/CloudStorage/OneDrive-Persönlich/Dokumente/HTL 2026.27/SWP/VogtH/SWP_VueJs_Projekt/backend/Models/bin/Debug/net10.0/Models.pdb
-/Users/lisab/Library/CloudStorage/OneDrive-Persönlich/Dokumente/HTL 2026.27/SWP/VogtH/SWP_VueJs_Projekt/backend/Models/obj/Debug/net10.0/Models.GeneratedMSBuildEditorConfig.editorconfig
-/Users/lisab/Library/CloudStorage/OneDrive-Persönlich/Dokumente/HTL 2026.27/SWP/VogtH/SWP_VueJs_Projekt/backend/Models/obj/Debug/net10.0/Models.AssemblyInfoInputs.cache
-/Users/lisab/Library/CloudStorage/OneDrive-Persönlich/Dokumente/HTL 2026.27/SWP/VogtH/SWP_VueJs_Projekt/backend/Models/obj/Debug/net10.0/Models.AssemblyInfo.cs
-/Users/lisab/Library/CloudStorage/OneDrive-Persönlich/Dokumente/HTL 2026.27/SWP/VogtH/SWP_VueJs_Projekt/backend/Models/obj/Debug/net10.0/Models.csproj.CoreCompileInputs.cache
-/Users/lisab/Library/CloudStorage/OneDrive-Persönlich/Dokumente/HTL 2026.27/SWP/VogtH/SWP_VueJs_Projekt/backend/Models/obj/Debug/net10.0/Models.sourcelink.json
-/Users/lisab/Library/CloudStorage/OneDrive-Persönlich/Dokumente/HTL 2026.27/SWP/VogtH/SWP_VueJs_Projekt/backend/Models/obj/Debug/net10.0/Models.dll
-/Users/lisab/Library/CloudStorage/OneDrive-Persönlich/Dokumente/HTL 2026.27/SWP/VogtH/SWP_VueJs_Projekt/backend/Models/obj/Debug/net10.0/refint/Models.dll
-/Users/lisab/Library/CloudStorage/OneDrive-Persönlich/Dokumente/HTL 2026.27/SWP/VogtH/SWP_VueJs_Projekt/backend/Models/obj/Debug/net10.0/Models.pdb
-/Users/lisab/Library/CloudStorage/OneDrive-Persönlich/Dokumente/HTL 2026.27/SWP/VogtH/SWP_VueJs_Projekt/backend/Models/obj/Debug/net10.0/ref/Models.dll
+C:\SWP_25_26\MAUI_Terminplaner_Projekt\Models\bin\Debug\net10.0\Models.deps.json
+C:\SWP_25_26\MAUI_Terminplaner_Projekt\Models\bin\Debug\net10.0\Models.dll
+C:\SWP_25_26\MAUI_Terminplaner_Projekt\Models\bin\Debug\net10.0\Models.pdb
+C:\SWP_25_26\MAUI_Terminplaner_Projekt\Models\obj\Debug\net10.0\Models.GeneratedMSBuildEditorConfig.editorconfig
+C:\SWP_25_26\MAUI_Terminplaner_Projekt\Models\obj\Debug\net10.0\Models.AssemblyInfoInputs.cache
+C:\SWP_25_26\MAUI_Terminplaner_Projekt\Models\obj\Debug\net10.0\Models.AssemblyInfo.cs
+C:\SWP_25_26\MAUI_Terminplaner_Projekt\Models\obj\Debug\net10.0\Models.csproj.CoreCompileInputs.cache
+C:\SWP_25_26\MAUI_Terminplaner_Projekt\Models\obj\Debug\net10.0\Models.sourcelink.json
+C:\SWP_25_26\MAUI_Terminplaner_Projekt\Models\obj\Debug\net10.0\Models.dll
+C:\SWP_25_26\MAUI_Terminplaner_Projekt\Models\obj\Debug\net10.0\refint\Models.dll
+C:\SWP_25_26\MAUI_Terminplaner_Projekt\Models\obj\Debug\net10.0\Models.pdb
+C:\SWP_25_26\MAUI_Terminplaner_Projekt\Models\obj\Debug\net10.0\ref\Models.dll
+C:\SWP_25_26\MAUI_Terminplaner_Projekt\Models\obj\Debug\net10.0\Models.csproj.AssemblyReference.cache
+C:\SWP_25_26\web_vue\vue-projekt-terminplaner\VueJs\backend\Models\bin\Debug\net10.0\Models.deps.json
+C:\SWP_25_26\web_vue\vue-projekt-terminplaner\VueJs\backend\Models\bin\Debug\net10.0\Models.dll
+C:\SWP_25_26\web_vue\vue-projekt-terminplaner\VueJs\backend\Models\bin\Debug\net10.0\Models.pdb
+C:\SWP_25_26\web_vue\vue-projekt-terminplaner\VueJs\backend\Models\obj\Debug\net10.0\Models.GeneratedMSBuildEditorConfig.editorconfig
+C:\SWP_25_26\web_vue\vue-projekt-terminplaner\VueJs\backend\Models\obj\Debug\net10.0\Models.AssemblyInfoInputs.cache
+C:\SWP_25_26\web_vue\vue-projekt-terminplaner\VueJs\backend\Models\obj\Debug\net10.0\Models.AssemblyInfo.cs
+C:\SWP_25_26\web_vue\vue-projekt-terminplaner\VueJs\backend\Models\obj\Debug\net10.0\Models.csproj.CoreCompileInputs.cache
+C:\SWP_25_26\web_vue\vue-projekt-terminplaner\VueJs\backend\Models\obj\Debug\net10.0\Models.sourcelink.json
+C:\SWP_25_26\web_vue\vue-projekt-terminplaner\VueJs\backend\Models\obj\Debug\net10.0\Models.dll
+C:\SWP_25_26\web_vue\vue-projekt-terminplaner\VueJs\backend\Models\obj\Debug\net10.0\refint\Models.dll
+C:\SWP_25_26\web_vue\vue-projekt-terminplaner\VueJs\backend\Models\obj\Debug\net10.0\Models.pdb
+C:\SWP_25_26\web_vue\vue-projekt-terminplaner\VueJs\backend\Models\obj\Debug\net10.0\ref\Models.dll
+C:\Users\lisab\AppData\Local\Temp\claude\c--SWP-25-26-web-vue-vue-projekt-terminplaner-VueJs\cb2a84b9-e520-4145-b719-032384896090\scratchpad\build\Models.deps.json
+C:\Users\lisab\AppData\Local\Temp\claude\c--SWP-25-26-web-vue-vue-projekt-terminplaner-VueJs\cb2a84b9-e520-4145-b719-032384896090\scratchpad\build\Models.dll
+C:\Users\lisab\AppData\Local\Temp\claude\c--SWP-25-26-web-vue-vue-projekt-terminplaner-VueJs\cb2a84b9-e520-4145-b719-032384896090\scratchpad\build\Models.pdb
+C:\Users\lisab\AppData\Local\Temp\apibuild\Models.deps.json
+C:\Users\lisab\AppData\Local\Temp\apibuild\Models.dll
+C:\Users\lisab\AppData\Local\Temp\apibuild\Models.pdb

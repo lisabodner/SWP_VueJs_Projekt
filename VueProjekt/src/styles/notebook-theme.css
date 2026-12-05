@@ -1,0 +1,611 @@
+/* =====================================================================
+   SCHULHEFT-DESIGN
+   Kariertes Papier wie im Matheheft, rote Randlinien und Handschrift.
+   Schriftarten werden in index.html von Google Fonts geladen.
+   ===================================================================== */
+
+:root {
+  /* Papier & Karos */
+  --paper: #fdfdf7;
+  --grid-line: rgba(110, 150, 195, 0.28);
+  --grid-size: 22px;
+
+  /* Stifte */
+  --pencil: #2f2f33; /* normaler Text (Bleistift) */
+  --pencil-light: #6b6b72; /* Nebentext */
+  --ink: #1f4fae; /* Füller-Blau für Links und Buttons */
+  --ink-dark: #163a82;
+  --ink-soft: rgba(31, 79, 174, 0.1);
+  --margin-red: #e0525a; /* rote Randlinie */
+  --marker: rgba(255, 225, 80, 0.75); /* gelber Textmarker */
+
+  /* Zettel / Widgets */
+  --note: rgba(255, 255, 255, 0.88);
+  --note-border: rgba(47, 47, 51, 0.18);
+  --note-shadow: 2px 3px 0 rgba(47, 47, 51, 0.08);
+
+  /* Schriftarten */
+  --font-hand: 'Patrick Hand', 'Comic Sans MS', cursive;
+  --font-heading: 'Caveat', 'Patrick Hand', cursive;
+
+  /* "handgezeichnete" Ecken für Buttons */
+  --sketch-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
+
+  /* Bootstrap übernimmt Schrift und Farben */
+  --bs-body-font-family: var(--font-hand);
+  --bs-body-color: var(--pencil);
+  --bs-link-color: var(--ink);
+  --bs-link-hover-color: var(--ink-dark);
+}
+
+html,
+body {
+  min-height: 100%;
+}
+
+/* Karopapier: zwei Liniengitter (waagrecht und senkrecht) übereinander.
+   background-attachment: fixed, damit die Karos in Sidebar und Inhalt genau übereinander liegen. */
+body,
+.app-sidebar,
+.chat-panel {
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: var(--grid-size) var(--grid-size);
+  background-attachment: fixed;
+}
+
+body {
+  margin: 0;
+  color: var(--pencil);
+  font-family: var(--font-hand);
+  font-size: 1.15rem; /* Handschrift wirkt kleiner als normale Schrift */
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+.h1,
+.h2,
+.h3,
+.h4,
+.h5,
+.h6,
+.display-6 {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  color: var(--pencil);
+}
+
+#app {
+  min-height: 100vh;
+}
+
+.app-shell {
+  flex: 1;
+}
+
+/* ===== LINKE NAVIGATION ===== */
+.app-sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 300px;
+  height: 100vh;
+  padding: 1rem;
+  border-right: 2px solid var(--margin-red); /* linke rote Randlinie */
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  z-index: 1020;
+  overflow-y: auto;
+}
+
+.app-sidebar-brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 52px;
+  border: 2px solid var(--ink);
+  border-radius: var(--sketch-radius);
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 1.8rem;
+  color: var(--ink);
+  background: var(--note);
+  text-decoration: none;
+  transform: rotate(-1deg);
+}
+
+.app-sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.app-sidebar-list,
+.app-sidebar-sublist {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.app-sidebar-sublist {
+  padding-left: 0.75rem;
+}
+
+.app-sidebar-link,
+.app-sidebar-sublink {
+  display: inline-block; /* so breit wie der Text, damit der Textmarker nur das Wort anstreicht */
+  padding: 0.2rem 0.5rem;
+  text-decoration: none;
+  color: var(--pencil);
+  font-size: 1.25rem;
+}
+
+/* aktiver / überfahrener Menüpunkt: mit Textmarker angestrichen */
+.app-sidebar-link:hover,
+.app-sidebar-link.router-link-active,
+.app-sidebar-sublink:hover,
+.app-sidebar-sublink.router-link-active {
+  color: var(--pencil);
+  background: linear-gradient(
+    transparent 45%,
+    var(--marker) 45%,
+    var(--marker) 90%,
+    transparent 90%
+  );
+}
+
+.app-sidebar-profile-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.app-sidebar-section-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 0.35rem 0.75rem;
+  border: none;
+  border-bottom: 2px solid var(--pencil);
+  background: transparent;
+  color: var(--pencil);
+  font-family: var(--font-heading);
+  font-size: 1.6rem;
+  font-weight: 700;
+  text-align: left;
+}
+
+.app-sidebar-chevron {
+  color: var(--pencil-light);
+}
+
+.app-sidebar-logout {
+  margin-top: auto;
+  width: 100%;
+  min-height: 44px;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--margin-red);
+  border-radius: var(--sketch-radius);
+  background: var(--note);
+  color: var(--margin-red);
+  font-size: 1.2rem;
+}
+
+.app-sidebar-logout:hover {
+  background: rgba(224, 82, 90, 0.1);
+}
+
+/* ===== AUSKLAPPBARE MENÜS (nur auf schmalen Bildschirmen, siehe HANDY & TABLET) ===== */
+
+/* Buttons: links ☰ für die Navigation, rechts Sprechblase für die Chats */
+.app-mobile-sidebar-toggle,
+.app-chat-panel-toggle {
+  position: fixed;
+  top: 0.85rem;
+  z-index: 1045;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  border: 2px solid var(--pencil);
+  border-radius: var(--sketch-radius);
+  background: var(--note);
+  color: var(--pencil);
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+.app-mobile-sidebar-toggle {
+  left: 0.85rem;
+}
+
+.app-chat-panel-toggle {
+  right: 0.85rem;
+  color: var(--ink);
+}
+
+/* abgedunkelter Hintergrund hinter einem offenen Menü, Klick darauf schließt es */
+.app-nav-backdrop,
+.chat-panel-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1035;
+  display: none;
+  background: rgba(17, 24, 39, 0.22);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+.app-nav-backdrop.show,
+.chat-panel-backdrop.show {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Chat-Menü: fährt von rechts herein, mit roter Randlinie wie die Navigation links */
+.chat-panel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  z-index: 1040;
+  display: none;
+  width: min(84vw, 320px);
+  height: 100vh;
+  padding: 4.5rem 1rem 1rem;
+  border-left: 2px solid var(--margin-red);
+  overflow-y: auto;
+  transform: translateX(100%);
+  transition: transform 0.25s ease;
+}
+
+.chat-panel.is-open {
+  transform: translateX(0);
+}
+
+/* ===== INHALT ===== */
+.app-content-wrapper {
+  margin-left: 300px;
+  width: calc(100% - 300px);
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.app-content {
+  flex: 1;
+}
+
+/* rechte Chat-Spalte: durch die rechte rote Randlinie vom Inhalt getrennt.
+   Die Linie ist "fixed", damit sie wie im Heft über die ganze Seitenhöhe geht.
+   Ohne left/right bleibt sie waagrecht dort, wo die Spalte beginnt. */
+.chat-column::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  margin-left: calc(var(--bs-gutter-x) * -0.5 - 1px); /* in die Mitte der Spaltenlücke */
+  background: var(--margin-red);
+}
+
+.chat-sidebar-link {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.35rem 0.5rem;
+  text-decoration: none;
+  color: var(--pencil);
+}
+
+.chat-sidebar-link:hover,
+.chat-sidebar-link.active {
+  color: var(--pencil);
+  background: linear-gradient(
+    transparent 45%,
+    var(--marker) 45%,
+    var(--marker) 90%,
+    transparent 90%
+  );
+}
+
+.chat-sidebar-brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  font-family: var(--font-hand);
+  font-size: 1.9rem;
+  line-height: 1;
+  color: var(--ink);
+}
+
+/* Seitenüberschrift: direkt aufs Karopapier geschrieben, Titel mit Textmarker */
+.page-hero {
+  border-bottom: 2px dashed var(--note-border);
+  border-radius: 0 !important;
+  background: transparent;
+}
+
+.page-hero h1 {
+  display: inline;
+  font-size: 2.6rem;
+  background: linear-gradient(
+    transparent 55%,
+    var(--marker) 55%,
+    var(--marker) 92%,
+    transparent 92%
+  );
+}
+
+.page-hero .lead {
+  margin-top: 0.75rem;
+}
+
+/* Widgets: wie ein aufgeklebter Zettel */
+.paper-card {
+  border: 1px solid var(--note-border) !important;
+  border-radius: 4px !important;
+  background: var(--note) !important;
+  box-shadow: var(--note-shadow);
+}
+
+/* ===== BOOTSTRAP-ELEMENTE ===== */
+.btn {
+  border-width: 2px;
+  border-radius: var(--sketch-radius) !important;
+  font-size: 1.1rem;
+}
+
+.btn-primary {
+  --bs-btn-bg: var(--ink);
+  --bs-btn-border-color: var(--ink);
+  --bs-btn-hover-bg: var(--ink-dark);
+  --bs-btn-hover-border-color: var(--ink-dark);
+  --bs-btn-active-bg: var(--ink-dark);
+  --bs-btn-disabled-bg: var(--ink);
+  --bs-btn-disabled-border-color: var(--ink);
+  --bs-btn-focus-shadow-rgb: 31, 79, 174;
+}
+
+.btn-outline-secondary {
+  --bs-btn-color: var(--pencil);
+  --bs-btn-border-color: var(--pencil);
+  --bs-btn-hover-bg: var(--pencil);
+  --bs-btn-hover-color: var(--paper);
+  --bs-btn-hover-border-color: var(--pencil);
+}
+
+.form-control {
+  border: 1.5px solid var(--note-border);
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.9);
+  font-size: 1.1rem;
+}
+
+.form-control:focus {
+  border-color: var(--ink);
+  box-shadow: 0 0 0 0.2rem var(--ink-soft);
+}
+
+.alert {
+  border-radius: 4px;
+  border-width: 1.5px;
+}
+
+/* ===== FUSSZEILE ===== */
+.app-footer {
+  margin-top: auto;
+  border-top: 2px dashed var(--note-border);
+}
+
+.app-footer-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.app-footer-brand {
+  margin-bottom: 0.5rem;
+  font-family: var(--font-heading);
+  font-size: 1.4rem;
+}
+
+.app-footer-nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1rem;
+  margin: 0 auto;
+  padding: 0;
+}
+
+.app-footer-link {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.app-footer-link:hover,
+.app-footer-link.router-link-active {
+  text-decoration: underline wavy;
+}
+
+/* ===== SYNCFUSION-SCHEDULER ===== */
+.profil-scheduler-frame {
+  height: clamp(560px, 72vh, 720px);
+}
+
+.e-schedule,
+.e-schedule .e-appointment,
+.e-dialog,
+.e-quick-popup-wrapper {
+  font-family: var(--font-hand) !important;
+}
+
+.e-schedule .e-appointment {
+  border-radius: 4px;
+  background-color: var(--ink);
+}
+
+/* ===== FREUNDE, GEMEINSAM PLANEN, POSTEINGANG ===== */
+
+/* Zahl der ungelesenen Einträge im Menü: rot eingekreist */
+.nav-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.5rem;
+  height: 1.5rem;
+  margin-left: 0.35rem;
+  padding: 0 0.3rem;
+  border: 2px solid var(--margin-red);
+  border-radius: 50%;
+  color: var(--margin-red);
+  font-size: 0.95rem;
+  line-height: 1;
+}
+
+/* Zeilen in Freundeslisten, getrennt wie Heftlinien */
+.friend-row {
+  padding: 0.4rem 0;
+  border-bottom: 1px dashed var(--note-border);
+}
+
+.friend-row:last-child {
+  border-bottom: none;
+}
+
+/* Auswahl der Personen über dem gemeinsamen Kalender */
+.person-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  cursor: pointer;
+}
+
+.color-dot {
+  display: inline-block;
+  width: 0.9rem;
+  height: 0.9rem;
+  border-radius: 50%;
+}
+
+/* Vorschau einer offenen Verschiebe-Anfrage: gestrichelt und blass */
+.e-schedule .e-appointment.preview-event {
+  border: 2px dashed var(--pencil) !important;
+  opacity: 0.55;
+}
+
+/* ungelesene Einträge im Posteingang */
+.inbox-item {
+  position: relative;
+}
+
+.inbox-item-unread {
+  border-left: 5px solid var(--margin-red) !important;
+}
+
+.unread-stamp {
+  position: absolute;
+  top: 0.75rem;
+  right: 1rem;
+  padding: 0 0.5rem;
+  border: 2px solid var(--margin-red);
+  border-radius: 4px;
+  color: var(--margin-red);
+  font-family: var(--font-heading);
+  font-size: 1.3rem;
+  font-weight: 700;
+  transform: rotate(8deg);
+}
+
+/* ===== TABLET & HANDY ===== */
+
+/* unter 992 px (Bootstrap "lg"): rechte Chat-Spalte wird ausgeblendet (d-none d-lg-block in App.vue),
+   stattdessen gibt es die Sprechblase oben rechts */
+@media (max-width: 991.98px) {
+  .app-chat-panel-toggle {
+    display: inline-flex;
+  }
+
+  .chat-panel,
+  .chat-panel-backdrop {
+    display: block;
+  }
+}
+
+/* unter 768 px: auch die linke Navigation wird ausklappbar (☰) */
+@media (max-width: 767.98px) {
+  .app-mobile-sidebar-toggle {
+    display: inline-flex;
+  }
+
+  .app-nav-backdrop {
+    display: block;
+  }
+
+  /* Navigation fährt von links herein */
+  .app-sidebar {
+    width: min(84vw, 300px);
+    padding-top: 4.5rem;
+    transform: translateX(-100%);
+    transition: transform 0.25s ease;
+    z-index: 1040;
+  }
+
+  .app-sidebar.is-open {
+    transform: translateX(0);
+  }
+
+  .app-content-wrapper {
+    margin-left: 0;
+    width: 100%;
+  }
+
+  .app-content {
+    padding: 1rem;
+  }
+
+  .page-hero h1 {
+    font-size: 2.1rem;
+  }
+
+  .profil-scheduler-frame {
+    height: clamp(520px, 78vh, 680px);
+  }
+}
+
+@media (max-width: 575.98px) {
+  .app-sidebar {
+    width: min(88vw, 290px);
+  }
+
+  .profil-scheduler-frame {
+    height: clamp(460px, 82vh, 620px);
+  }
+}
+
+/* ===== SYNCFUSION-LIZENZHINWEIS AUSBLENDEN ===== */
+.e-licensing,
+.e-licensing-warning,
+[class*='licensing'] {
+  display: none !important;
+}

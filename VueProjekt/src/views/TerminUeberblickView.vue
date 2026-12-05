@@ -1,139 +1,72 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
-import { useAppData } from '@/services/AppData'
-import { AppointmentService } from '@/services/AppointmentService'
-import type { AppointmentSchedulerEvent } from '@/dto/AppointmentResponse'
+import { UserContext } from '@/services/UserContext'
+import { toApi, type AppointmentSchedulerEvent } from '@/dto/Appointment'
+import { formatLocalDateTime } from '@/utils/date'
 
-const appData = useAppData()
+// lokale, bearbeitbare Kopien der Termine aus dem UserContext (für v-model)
 const appointments = ref<AppointmentSchedulerEvent[]>([])
-const isLoadingAppointments = ref(false)
-const loadError = ref('')
 const saveError = ref('')
 const saveMessage = ref('')
-const savingIds = ref<Record<number, boolean>>({})
+const savingId = ref<number | null>(null)
 
-function cloneAppointment(appointment: AppointmentSchedulerEvent): AppointmentSchedulerEvent {
-  return {
-    ...appointment,
-    StartTime: new Date(appointment.StartTime),
-    EndTime: new Date(appointment.EndTime),
-  }
-}
-
-function formatDateTimeForInput(value: Date) {
-  const localDate = new Date(value.getTime() - value.getTimezoneOffset() * 60 * 1000)
-  return localDate.toISOString().slice(0, 16)
-}
-
-function parseDateTimeInput(value: string) {
-  return new Date(value)
-}
-
-function updateStartTime(appointment: AppointmentSchedulerEvent, value: string) {
-  appointment.StartTime = parseDateTimeInput(value)
-}
-
-function updateEndTime(appointment: AppointmentSchedulerEvent, value: string) {
-  appointment.EndTime = parseDateTimeInput(value)
-}
-
-function handleStartTimeChange(appointment: AppointmentSchedulerEvent, event: Event) {
-  const target = event.target as HTMLInputElement | null
-  if (target) {
-    updateStartTime(appointment, target.value)
-  }
-}
-
-function handleEndTimeChange(appointment: AppointmentSchedulerEvent, event: Event) {
-  const target = event.target as HTMLInputElement | null
-  if (target) {
-    updateEndTime(appointment, target.value)
-  }
-}
-
-function handleStartTimeCommit(appointment: AppointmentSchedulerEvent, event: Event) {
-  handleStartTimeChange(appointment, event)
-  void persistAppointment(appointment)
-}
-
-function handleEndTimeCommit(appointment: AppointmentSchedulerEvent, event: Event) {
-  handleEndTimeChange(appointment, event)
-  void persistAppointment(appointment)
-}
-
-async function loadAppointments() {
-  const userId = appData.currentUser?.id
-
-  if (typeof userId !== 'number') {
-    appointments.value = []
-    loadError.value = ''
-    saveError.value = ''
-    saveMessage.value = ''
-    return
-  }
-
-  try {
-    isLoadingAppointments.value = true
-    loadError.value = ''
-    saveError.value = ''
-    saveMessage.value = ''
-
-    const response = await AppointmentService.getByUserId(userId)
-    appointments.value = response
-      .map((appointment) => cloneAppointment(appointment.toSchedulerEvent()))
-      .sort((left, right) => left.StartTime.getTime() - right.StartTime.getTime())
-  } catch (error) {
-    console.error('Failed to load appointment overview', error)
-    loadError.value = 'Termine konnten nicht geladen werden.'
-    appointments.value = []
-  } finally {
-    isLoadingAppointments.value = false
-  }
-}
-
-async function persistAppointment(appointment: AppointmentSchedulerEvent) {
-  const userId = appData.currentUser?.id
-
-  if (typeof userId !== 'number') {
-    saveError.value = 'Keine eingeloggte Session gefunden.'
-    return
-  }
-
-  try {
-    savingIds.value = { ...savingIds.value, [appointment.Id]: true }
-    saveError.value = ''
-    saveMessage.value = ''
-
-    const updatedAppointment = await AppointmentService.putForOverview(userId, appointment)
-    const updatedEvent = cloneAppointment(updatedAppointment.toSchedulerEvent())
-
-    appointments.value = appointments.value
-      .map((item) => (item.Id === updatedEvent.Id ? updatedEvent : item))
-      .sort((left, right) => left.StartTime.getTime() - right.StartTime.getTime())
-
-    saveMessage.value = 'Termin wurde gespeichert.'
-  } catch (error) {
-    console.error('Failed to persist appointment overview change', error)
-    saveError.value = 'Änderung konnte nicht gespeichert werden.'
-  } finally {
-    const nextSavingIds = { ...savingIds.value }
-    delete nextSavingIds[appointment.Id]
-    savingIds.value = nextSavingIds
-  }
-}
-
+// Kopien mit dem UserContext abgleichen. Unveränderte Termine behalten ihre lokale Kopie,
+// damit gerade eingetippte Werte in anderen Feldern nicht überschrieben werden.
+let lastSources = new Map<number, AppointmentSchedulerEvent>()
 watch(
-  () => appData.currentUser?.id,
-  () => {
-    void loadAppointments()
+  () => UserContext.appointments,
+  (sources) => {
+    const localById = new Map(appointments.value.map((item) => [item.Id, item]))
+    appointments.value = sources.map((source) => {
+      const local = localById.get(source.Id)
+      return local && lastSources.get(source.Id) === source ? local : { ...source }
+    })
+    lastSources = new Map(sources.map((source) => [source.Id, source]))
   },
   { immediate: true },
 )
+
+// Start- oder Endzeit aus einem datetime-local-Feld übernehmen und speichern
+function updateTime(
+  appointment: AppointmentSchedulerEvent,
+  field: 'StartTime' | 'EndTime',
+  event: Event,
+) {
+  const value = (event.target as HTMLInputElement).value
+  if (!value) return
+  appointment[field] = new Date(value)
+  void persistAppointment(appointment)
+}
+
+async function persistAppointment(appointment: AppointmentSchedulerEvent) {
+  // nichts geändert -> nicht speichern
+  const saved = lastSources.get(appointment.Id)
+  if (saved && JSON.stringify(toApi(saved)) === JSON.stringify(toApi(appointment))) {
+    return
+  }
+  if (appointment.EndTime <= appointment.StartTime) {
+    saveError.value = 'Das Ende muss nach dem Start liegen.'
+    return
+  }
+
+  try {
+    savingId.value = appointment.Id
+    saveError.value = ''
+    saveMessage.value = ''
+    await UserContext.updateAppointment(appointment)
+    saveMessage.value = 'Termin wurde gespeichert.'
+  } catch (error) {
+    console.error('Failed to save appointment', error)
+    saveError.value = 'Änderung konnte nicht gespeichert werden.'
+  } finally {
+    savingId.value = null
+  }
+}
 </script>
 
 <template>
   <article class="termin-ueberblick-view">
-    <section class="apple-hero p-4 p-md-5 rounded-4 mb-4">
+    <section class="page-hero p-4 p-md-5 rounded-4 mb-4">
       <div class="d-flex flex-column flex-lg-row align-items-lg-end justify-content-between gap-3">
         <div>
           <h1 class="display-6 fw-semibold mb-2">Terminüberblick</h1>
@@ -149,18 +82,18 @@ watch(
       </div>
     </section>
 
-    <section class="card glass-card mb-4">
+    <section class="card paper-card mb-4">
       <div class="card-body p-4 p-md-5">
-        <div v-if="isLoadingAppointments" class="text-secondary">Termine werden geladen ...</div>
-        <div v-else-if="loadError" class="alert alert-danger mb-0" role="alert">
-          {{ loadError }}
+        <div v-if="UserContext.isLoading" class="text-secondary">Termine werden geladen ...</div>
+        <div v-else-if="UserContext.loadError" class="alert alert-danger mb-0" role="alert">
+          {{ UserContext.loadError }}
         </div>
         <div v-else-if="appointments.length === 0" class="text-secondary">
           Keine Termine für den eingeloggten Benutzer gefunden.
         </div>
 
         <div v-else class="d-flex flex-column gap-4">
-          <div v-if="saveMessage" class="alert alert-success mb-0" role="alert">
+          <div v-if="saveMessage" class="alert alert-success mb-0" role="status">
             {{ saveMessage }}
           </div>
           <div v-if="saveError" class="alert alert-danger mb-0" role="alert">
@@ -173,26 +106,18 @@ watch(
             class="card border border-primary-subtle bg-primary-subtle shadow-sm"
           >
             <div class="card-body p-3 p-md-4">
-              <div class="d-flex flex-column flex-md-row justify-content-between gap-2 mb-3">
-                <div>
-                  <h2 class="h5 fw-semibold mb-1">Termin #{{ appointment.Id }}</h2>
-                  <p class="text-secondary mb-0">
-                    {{ appointment.Subject || 'Ohne Betreff' }}
-                  </p>
-                </div>
-                <div class="text-md-end text-secondary small">
-                  <div>
-                    {{ savingIds[appointment.Id] ? 'Speichert ...' : 'Bereit zur Bearbeitung' }}
-                  </div>
-                  <div>User ID: {{ appointment.UserId }}</div>
-                </div>
+              <div class="d-flex justify-content-between gap-2 mb-3">
+                <h2 class="h5 fw-semibold mb-0">Termin #{{ appointment.Id }}</h2>
+                <span class="text-secondary small">
+                  {{ savingId === appointment.Id ? 'Speichert ...' : 'Bereit zur Bearbeitung' }}
+                </span>
               </div>
 
               <div class="row g-3">
                 <div class="col-12 col-md-6">
-                  <label class="form-label fw-semibold" :for="`subject-${appointment.Id}`"
-                    >Betreff</label
-                  >
+                  <label class="form-label fw-semibold" :for="`subject-${appointment.Id}`">
+                    Titel
+                  </label>
                   <input
                     :id="`subject-${appointment.Id}`"
                     v-model="appointment.Subject"
@@ -203,9 +128,9 @@ watch(
                 </div>
 
                 <div class="col-12 col-md-6">
-                  <label class="form-label fw-semibold" :for="`location-${appointment.Id}`"
-                    >Ort</label
-                  >
+                  <label class="form-label fw-semibold" :for="`location-${appointment.Id}`">
+                    Ort
+                  </label>
                   <input
                     :id="`location-${appointment.Id}`"
                     v-model="appointment.Location"
@@ -216,15 +141,15 @@ watch(
                 </div>
 
                 <div class="col-12 col-md-6">
-                  <label class="form-label fw-semibold" :for="`start-${appointment.Id}`"
-                    >Start</label
-                  >
+                  <label class="form-label fw-semibold" :for="`start-${appointment.Id}`">
+                    Start
+                  </label>
                   <input
                     :id="`start-${appointment.Id}`"
-                    :value="formatDateTimeForInput(appointment.StartTime)"
+                    :value="formatLocalDateTime(appointment.StartTime)"
                     type="datetime-local"
                     class="form-control"
-                    @change="handleStartTimeCommit(appointment, $event)"
+                    @change="updateTime(appointment, 'StartTime', $event)"
                   />
                 </div>
 
@@ -232,30 +157,17 @@ watch(
                   <label class="form-label fw-semibold" :for="`end-${appointment.Id}`">Ende</label>
                   <input
                     :id="`end-${appointment.Id}`"
-                    :value="formatDateTimeForInput(appointment.EndTime)"
+                    :value="formatLocalDateTime(appointment.EndTime)"
                     type="datetime-local"
                     class="form-control"
-                    @change="handleEndTimeCommit(appointment, $event)"
+                    @change="updateTime(appointment, 'EndTime', $event)"
                   />
                 </div>
 
-                <div class="col-12">
-                  <label class="form-label fw-semibold" :for="`desc-${appointment.Id}`"
-                    >Beschreibung</label
-                  >
-                  <textarea
-                    :id="`desc-${appointment.Id}`"
-                    v-model="appointment.Description"
-                    rows="3"
-                    class="form-control"
-                    @blur="persistAppointment(appointment)"
-                  ></textarea>
-                </div>
-
-                <div class="col-12 col-md-4">
-                  <label class="form-label fw-semibold" :for="`lat-${appointment.Id}`"
-                    >Latitude</label
-                  >
+                <div class="col-12 col-md-6">
+                  <label class="form-label fw-semibold" :for="`lat-${appointment.Id}`">
+                    Latitude
+                  </label>
                   <input
                     :id="`lat-${appointment.Id}`"
                     v-model.number="appointment.Latitude"
@@ -266,28 +178,15 @@ watch(
                   />
                 </div>
 
-                <div class="col-12 col-md-4">
-                  <label class="form-label fw-semibold" :for="`lng-${appointment.Id}`"
-                    >Longitude</label
-                  >
+                <div class="col-12 col-md-6">
+                  <label class="form-label fw-semibold" :for="`lng-${appointment.Id}`">
+                    Longitude
+                  </label>
                   <input
                     :id="`lng-${appointment.Id}`"
                     v-model.number="appointment.Longitude"
                     type="number"
                     step="0.000001"
-                    class="form-control"
-                    @blur="persistAppointment(appointment)"
-                  />
-                </div>
-
-                <div class="col-12 col-md-4">
-                  <label class="form-label fw-semibold" :for="`user-${appointment.Id}`"
-                    >User ID</label
-                  >
-                  <input
-                    :id="`user-${appointment.Id}`"
-                    v-model.number="appointment.UserId"
-                    type="number"
                     class="form-control"
                     @blur="persistAppointment(appointment)"
                   />

@@ -1,123 +1,51 @@
+// Basis-URL des eigenen Backends (Vite leitet /api an das .NET-Backend weiter, siehe vite.config.ts)
+export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? '/api'
+
+// Fehler mit HTTP-Statuscode (z. B. 401 = falsches Passwort) und dem Fehlertext vom Backend
+export class ApiError extends Error {
+  constructor(
+    public status: number,
+    public serverMessage = '',
+  ) {
+    super(`HTTP error! status: ${status}`)
+  }
+}
+
 export class APIService {
-  // asynchron programmieren, Exceptionhandling
-
-  private static async readJsonResponse<T>(response: Response): Promise<T | undefined> {
-    const responseText = await response.text()
-
-    if (!responseText.trim()) {
-      return undefined
-    }
-
-    return JSON.parse(responseText) as T
+  static get<TResponse>(url: string): Promise<TResponse> {
+    return APIService.request<TResponse>('GET', url)
   }
 
-  // Post
-  static async post<TRequest, TResponse>(url: string, data: TRequest): Promise<TResponse> {
-    try {
-      const response = await fetch(url, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(data),
-      })
-      if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`)
-      }
-      return (await response.json()) as TResponse
-    } catch (error) {
-      console.error('Error in POST request:', error)
-      throw error
-    }
+  static post<TResponse>(url: string, data: unknown): Promise<TResponse> {
+    return APIService.request<TResponse>('POST', url, data)
   }
 
-  // Get (ein Datensatz)
-  static async get<TResponse>(url: string): Promise<TResponse> {
-    try {
-      const response = await fetch(url, {
-        method: 'GET',
-      })
-      if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`)
-      }
-      return (await response.json()) as TResponse
-    } catch (error) {
-      console.error('Error in GET request:', error)
-      throw error
-    }
+  static put<TResponse>(url: string, data: unknown): Promise<TResponse> {
+    return APIService.request<TResponse>('PUT', url, data)
   }
 
-  // GetAll (mehrere Datensätze)
-  static async getAll<TResponse>(url: string): Promise<TResponse[]> {
-    try {
-      const response = await fetch(url, {
-        method: 'GET',
-      })
-      if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`)
-      }
-      return (await response.json()) as TResponse[]
-    } catch (error) {
-      console.error('Error in GETALL request:', error)
-      throw error
-    }
+  static delete(url: string): Promise<void> {
+    return APIService.request<void>('DELETE', url)
   }
 
-  // Delete
-  static async delete(url: string): Promise<void> {
-    try {
-      const response = await fetch(url, {
-        method: 'DELETE',
-      })
-      if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`)
-      }
-      return
-    } catch (error) {
-      console.error('Error in DELETE request:', error)
-      throw error
-    }
-  }
+  // Gemeinsame Logik für alle Requests: senden, Fehler prüfen, JSON lesen
+  private static async request<TResponse>(
+    method: string,
+    url: string,
+    data?: unknown,
+  ): Promise<TResponse> {
+    const response = await fetch(url, {
+      method,
+      headers: data === undefined ? undefined : { 'Content-Type': 'application/json' },
+      body: data === undefined ? undefined : JSON.stringify(data),
+    })
 
-  // Update (PUT)
-  static async update<TRequest, TResponse>(url: string, data: TRequest): Promise<TResponse> {
-    try {
-      const response = await fetch(url, {
-        method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(data),
-      })
-      if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`)
-      }
-      const parsedResponse = await APIService.readJsonResponse<TResponse>(response)
-      return parsedResponse as TResponse
-    } catch (error) {
-      console.error('Error in UPDATE request:', error)
-      throw error
+    if (!response.ok) {
+      throw new ApiError(response.status, await response.text())
     }
-  }
 
-  // Patch
-  static async patch<TRequest, TResponse>(url: string, data: TRequest): Promise<TResponse> {
-    try {
-      const response = await fetch(url, {
-        method: 'PATCH',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(data),
-      })
-      if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`)
-      }
-      const parsedResponse = await APIService.readJsonResponse<TResponse>(response)
-      return parsedResponse as TResponse
-    } catch (error) {
-      console.error('Error in PATCH request:', error)
-      throw error
-    }
+    // manche Endpunkte (PUT, DELETE) antworten ohne Inhalt (204 No Content)
+    const text = await response.text()
+    return (text ? JSON.parse(text) : undefined) as TResponse
   }
 }

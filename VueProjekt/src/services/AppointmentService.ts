@@ -1,79 +1,37 @@
-import { APIService } from '@/services/APIService'
+import { APIService, API_BASE_URL } from '@/services/APIService'
 import {
-  AppointmentResponse,
-  type AppUpdateApiPayload,
-  type AppointmentApiResponse,
-  type AppointmentPutApiPayload,
+  fromApi,
+  toApi,
+  type AppointmentApi,
   type AppointmentSchedulerEvent,
-} from '@/dto/AppointmentResponse'
+} from '@/dto/Appointment'
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? '/api'
 const APPOINTMENTS_ENDPOINT = `${API_BASE_URL}/appointments`
 
 export class AppointmentService {
-  static async getByUserId(userId: number): Promise<AppointmentResponse[]> {
-    const response = await APIService.getAll<AppointmentApiResponse>(
-      `${APPOINTMENTS_ENDPOINT}/${userId}`,
-    )
-
-    return response.map((appointment) => AppointmentResponse.fromApi(appointment))
+  static async getByUserId(userId: number): Promise<AppointmentSchedulerEvent[]> {
+    const response = await APIService.get<AppointmentApi[]>(`${APPOINTMENTS_ENDPOINT}/${userId}`)
+    return response.map(fromApi)
   }
 
-  static async patchForScheduler(
-    userId: number,
-    appointment: AppointmentSchedulerEvent,
-  ): Promise<AppointmentResponse> {
-    const payload = AppointmentResponse.fromSchedulerEvent(appointment).toUpdatePayload()
-    const response = await APIService.patch<AppUpdateApiPayload, AppointmentApiResponse>(
-      `${APPOINTMENTS_ENDPOINT}/${userId}/${appointment.Id}`,
-      payload,
-    )
-
-    if (!response) {
-      return AppointmentResponse.fromSchedulerEvent(appointment)
-    }
-
-    return AppointmentResponse.fromApi(response)
-  }
-
-  static async putForOverview(
-    userId: number,
-    appointment: AppointmentSchedulerEvent,
-  ): Promise<AppointmentResponse> {
-    const payload = AppointmentResponse.fromSchedulerEvent(appointment).toApiPayload()
-    const response = await APIService.update<AppointmentPutApiPayload, AppointmentApiResponse>(
-      `${APPOINTMENTS_ENDPOINT}/${userId}/${appointment.Id}`,
-      payload,
-    )
-
-    if (!response) {
-      return AppointmentResponse.fromSchedulerEvent(appointment)
-    }
-
-    return AppointmentResponse.fromApi(response)
-  }
-  // analog zu patchForScheduler, aber als POST
-  static async createForScheduler(
+  // gibt den gespeicherten Termin mit der neuen ID aus der Datenbank zurück
+  static async create(
     userId: number,
     appointment: Omit<AppointmentSchedulerEvent, 'Id'>,
-  ): Promise<AppointmentResponse> {
-    const payload = AppointmentResponse.fromSchedulerEvent(
-      appointment as AppointmentSchedulerEvent,
-    ).toApiPayload()
-
-    const response = await APIService.post<AppointmentPutApiPayload, AppointmentApiResponse>(
+  ): Promise<AppointmentSchedulerEvent> {
+    const response = await APIService.post<AppointmentApi>(
       `${APPOINTMENTS_ENDPOINT}/${userId}`,
-      payload,
+      toApi({ ...appointment, Id: 0 }),
     )
-
-    if (!response) {
-      return AppointmentResponse.fromSchedulerEvent(appointment as AppointmentSchedulerEvent)
-    }
-
-    return AppointmentResponse.fromApi(response)
+    return fromApi(response)
   }
 
-  static async deleteForScheduler(userId: number, appointmentId: number): Promise<void> {
+  // speichert alle Felder (PUT), das Backend antwortet ohne Inhalt
+  static async update(userId: number, appointment: AppointmentSchedulerEvent): Promise<void> {
+    await APIService.put(`${APPOINTMENTS_ENDPOINT}/${userId}/${appointment.Id}`, toApi(appointment))
+  }
+
+  static async delete(userId: number, appointmentId: number): Promise<void> {
     await APIService.delete(`${APPOINTMENTS_ENDPOINT}/${userId}/${appointmentId}`)
   }
 }

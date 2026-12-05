@@ -1,5 +1,5 @@
 {
-  "name": "vuebasics",
+  "name": "planpal",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -16,7 +16,6 @@
   },
   "dependencies": {
     "@syncfusion/ej2-vue-schedule": "^33.2.4",
-    "bcryptjs": "^3.0.3",
     "bootstrap": "^5.3.8",
     "vue": "^3.5.31",
     "vue-router": "^5.0.4"

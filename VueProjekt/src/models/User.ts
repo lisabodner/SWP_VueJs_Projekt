@@ -1,12 +1,18 @@
+// Benutzer, wie ihn das Frontend verwendet (ohne Passwort)
 export interface User {
-  id?: number
+  id: number
   name: string
   email: string
-  password: string
   school: string
   schoolClass: string
 }
 
-export type AuthUser = Omit<User, 'password'> & {
+// eingeloggter Benutzer
+export type AuthUser = User & {
   isAdmin: boolean
+}
+
+// Daten für die Registrierung
+export type NewUser = Omit<User, 'id'> & {
+  password: string
 }

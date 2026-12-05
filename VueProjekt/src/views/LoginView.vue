@@ -1,48 +1,45 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { ValidationService } from '@/services/ValidationService'
 import { UserService } from '@/services/UserService'
+import { ApiError } from '@/services/APIService'
 import { setCurrentUser } from '@/services/AppData'
 
+const route = useRoute()
 const router = useRouter()
 
 const email = ref('')
 const password = ref('')
-const message = ref('')
-const isError = ref(false)
+const errorMessage = ref('')
 const isLoading = ref(false)
 
 async function handleLogin() {
   if (!ValidationService.validateEmail(email.value)) {
-    message.value = 'Bitte eine gültige E-Mail eingeben.'
-    isError.value = true
+    errorMessage.value = 'Bitte eine gültige E-Mail eingeben.'
     return
   }
-
-  if (!ValidationService.validateString(password.value, 1)) {
-    message.value = 'Bitte ein Passwort eingeben.'
-    isError.value = true
+  if (!ValidationService.validateString(password.value)) {
+    errorMessage.value = 'Bitte ein Passwort eingeben.'
     return
   }
 
   try {
     isLoading.value = true
-    message.value = ''
-    isError.value = false
+    errorMessage.value = ''
 
     const user = await UserService.login(email.value, password.value)
+    setCurrentUser(user)
 
-    setCurrentUser(user.toAuthUser())
-    message.value = `Willkommen, ${user.name}.`
-    await router.push('/profil')
+    // zurück zur Seite, die vor dem Login aufgerufen wurde (siehe Router), sonst zum Profil
+    const redirect = typeof route.query.redirect === 'string' ? route.query.redirect : '/profil'
+    await router.push(redirect)
   } catch (error) {
     console.error('Login failed', error)
-    message.value =
-      error instanceof Error && error.message.includes('status: 401')
+    errorMessage.value =
+      error instanceof ApiError && error.status === 401
         ? 'E-Mail oder Passwort ist falsch.'
         : 'Login fehlgeschlagen. Bitte API und Zugangsdaten prüfen.'
-    isError.value = true
   } finally {
     isLoading.value = false
   }
@@ -51,23 +48,19 @@ async function handleLogin() {
 
 <template>
   <article class="login-view">
-    <section class="apple-hero p-4 p-md-5 rounded-4 mb-4">
+    <section class="page-hero p-4 p-md-5 rounded-4 mb-4">
       <h1 class="h3 mb-3">Login</h1>
       <p class="text-secondary mb-0">
-        Melde dich mit deinem Konto an, um auf deinen geschuetzten Bereich zuzugreifen.
+        Melde dich mit deinem Konto an, um auf deinen geschützten Bereich zuzugreifen.
       </p>
     </section>
 
     <section class="row justify-content-center">
       <div class="col-12 col-md-10 col-lg-7">
-        <div class="card glass-card">
+        <div class="card paper-card">
           <div class="card-body">
-            <div
-              v-if="message"
-              :class="['alert', isError ? 'alert-danger' : 'alert-success', 'mb-3']"
-              role="alert"
-            >
-              {{ message }}
+            <div v-if="errorMessage" class="alert alert-danger mb-3" role="alert">
+              {{ errorMessage }}
             </div>
 
             <form class="row g-3" @submit.prevent="handleLogin">

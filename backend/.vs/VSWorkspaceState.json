@@ -1,0 +1,10 @@
+{
+  "ExpandedNodes": [
+    "",
+    "\\ORM",
+    "\\ORM\\Services",
+    "\\WebAPI"
+  ],
+  "SelectedNode": "\\ORM\\Services\\DbManager.cs",
+  "PreviewInSolutionExplorer": false
+}

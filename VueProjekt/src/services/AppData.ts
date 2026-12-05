@@ -1,30 +1,26 @@
 import { reactive } from 'vue'
-import type { AuthUser } from '@/models/User'
-// Wo du currentUser setzt, temporär isAdmin hinzufügen:
-const ADMIN_USER_ID = 20 // <-- deine Admin-User-ID eintragen
+import type { AuthUser, User } from '@/models/User'
 
+const ADMIN_USER_ID = 24 // User mit dieser ID ist Admin
 const CURRENT_USER_STORAGE_KEY = 'vueprojekt-current-user'
 
-type AppDataState = {
-  currentUser: AuthUser | null
-}
-
-const appData = reactive<AppDataState>({
+// eingeloggter User, bleibt über localStorage auch nach einem Neuladen der Seite erhalten
+const appData = reactive<{ currentUser: AuthUser | null }>({
   currentUser: readStoredUser(),
 })
 
-function readStoredUser(): AuthUser | null {
-  if (typeof window === 'undefined') {
-    return null
-  }
+function toAuthUser(user: User): AuthUser {
+  return { ...user, isAdmin: user.id === ADMIN_USER_ID }
+}
 
+function readStoredUser(): AuthUser | null {
   const storedUser = window.localStorage.getItem(CURRENT_USER_STORAGE_KEY)
   if (!storedUser) {
     return null
   }
 
   try {
-    return JSON.parse(storedUser) as AuthUser
+    return toAuthUser(JSON.parse(storedUser) as User)
   } catch {
     window.localStorage.removeItem(CURRENT_USER_STORAGE_KEY)
     return null
@@ -35,20 +31,12 @@ export function useAppData() {
   return appData
 }
 
-export function setCurrentUser(user: AuthUser) {
-  appData.currentUser = {
-    ...user,
-    isAdmin: user.id === ADMIN_USER_ID,
-  }
-  if (typeof window !== 'undefined') {
-    window.localStorage.setItem(CURRENT_USER_STORAGE_KEY, JSON.stringify(user))
-  }
+export function setCurrentUser(user: User) {
+  appData.currentUser = toAuthUser(user)
+  window.localStorage.setItem(CURRENT_USER_STORAGE_KEY, JSON.stringify(user))
 }
 
 export function clearCurrentUser() {
   appData.currentUser = null
-
-  if (typeof window !== 'undefined') {
-    window.localStorage.removeItem(CURRENT_USER_STORAGE_KEY)
-  }
+  window.localStorage.removeItem(CURRENT_USER_STORAGE_KEY)
 }

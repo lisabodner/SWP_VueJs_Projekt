@@ -1,165 +1,121 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
-import { useAppData } from '@/services/AppData'
+import { onMounted, reactive, ref } from 'vue'
 import { UserService } from '@/services/UserService'
-import type { UserResponse } from '@/dto/UserResponse' // statt '@/services/UserService'
 import { AppointmentService } from '@/services/AppointmentService'
-import type { AppointmentSchedulerEvent } from '@/dto/AppointmentResponse'
-import { AppointmentResponse } from '@/dto/AppointmentResponse'
+import { UserContext } from '@/services/UserContext'
+import type { NewUser, User } from '@/models/User'
+import type { AppointmentSchedulerEvent } from '@/dto/Appointment'
+import { formatLocalDateTime } from '@/utils/date'
 
-const appData = useAppData()
-
-// --- State ---
-const users = ref<UserApiResponse[]>([])
+const users = ref<User[]>([])
+// Termine pro User-ID (lokale Kopien, werden direkt per v-model bearbeitet)
 const appointmentsByUser = ref<Record<number, AppointmentSchedulerEvent[]>>({})
 const isLoading = ref(false)
-const error = ref('')
-const saveMessage = ref('')
-const saveError = ref('')
+const message = ref('')
+const errorMessage = ref('')
 
-// Für neuen User
 const showAddUser = ref(false)
-const newUserName = ref('')
-const newUserSchool = ref('')
-const newUserSchoolClass = ref('')
+const newUser = reactive<NewUser>({
+  name: '',
+  email: '',
+  password: '',
+  school: '',
+  schoolClass: '',
+})
 
-// Für inline-Bearbeitung: speichert geänderte Felder pro Termin-ID
-const editedEvents = ref<Record<number, Partial<AppointmentSchedulerEvent>>>({})
-
-// --- Laden ---
 async function loadAll() {
   try {
     isLoading.value = true
-    error.value = ''
+    users.value = await UserService.getAll()
 
-    const allUsers = await UserService.getAll()
-    users.value = allUsers
-
-    const results = await Promise.all(
-      allUsers.map(async (user) => {
-        const appointments = await AppointmentService.getByUserId(user.id)
-        return {
-          userId: user.id,
-          events: appointments
-            .map((a) => a.toSchedulerEvent())
-            .sort((a, b) => a.StartTime.getTime() - b.StartTime.getTime()),
-        }
-      }),
+    const entries = await Promise.all(
+      users.value.map(async (user) => [user.id, await AppointmentService.getByUserId(user.id)]),
     )
-
-    appointmentsByUser.value = Object.fromEntries(
-      results.map(({ userId, events }) => [userId, events]),
-    )
-  } catch (e) {
-    console.error('Failed to load admin data', e)
-    error.value = 'Daten konnten nicht geladen werden.'
+    appointmentsByUser.value = Object.fromEntries(entries)
+  } catch (error) {
+    showError('Daten konnten nicht geladen werden.', error)
   } finally {
     isLoading.value = false
   }
 }
 
-// --- Termin löschen ---
+async function saveAppointment(userId: number, appointment: AppointmentSchedulerEvent) {
+  try {
+    await AppointmentService.update(userId, appointment)
+    showMessage('Termin gespeichert.')
+    refreshOwnContext(userId)
+  } catch (error) {
+    showError('Termin konnte nicht gespeichert werden.', error)
+  }
+}
+
 async function deleteAppointment(userId: number, appointmentId: number) {
   try {
-    saveError.value = ''
-    saveMessage.value = ''
-    await AppointmentService.deleteForScheduler(userId, appointmentId)
-    appointmentsByUser.value[userId] = appointmentsByUser.value[userId].filter(
-      (e) => e.Id !== appointmentId,
+    await AppointmentService.delete(userId, appointmentId)
+    appointmentsByUser.value[userId] = (appointmentsByUser.value[userId] ?? []).filter(
+      (appointment) => appointment.Id !== appointmentId,
     )
-    saveMessage.value = 'Termin gelöscht.'
-  } catch (e) {
-    console.error('Failed to delete appointment', e)
-    saveError.value = 'Termin konnte nicht gelöscht werden.'
+    showMessage('Termin gelöscht.')
+    refreshOwnContext(userId)
+  } catch (error) {
+    showError('Termin konnte nicht gelöscht werden.', error)
   }
 }
 
-// --- Termin speichern ---
-async function saveAppointment(userId: number, event: AppointmentSchedulerEvent) {
-  try {
-    saveError.value = ''
-    saveMessage.value = ''
-
-    const merged: AppointmentSchedulerEvent = {
-      ...event,
-      ...editedEvents.value[event.Id],
-    }
-
-    const updated = await AppointmentService.patchForScheduler(userId, merged)
-    const updatedEvent = updated.toSchedulerEvent()
-
-    appointmentsByUser.value[userId] = appointmentsByUser.value[userId]
-      .map((e) => (e.Id === updatedEvent.Id ? updatedEvent : e))
-      .sort((a, b) => a.StartTime.getTime() - b.StartTime.getTime())
-
-    delete editedEvents.value[event.Id]
-    saveMessage.value = 'Termin gespeichert.'
-  } catch (e) {
-    console.error('Failed to save appointment', e)
-    saveError.value = 'Termin konnte nicht gespeichert werden.'
-  }
-}
-
-function setField(eventId: number, field: keyof AppointmentSchedulerEvent, value: string) {
-  if (!editedEvents.value[eventId]) editedEvents.value[eventId] = {}
-  if (field === 'StartTime' || field === 'EndTime') {
-    editedEvents.value[eventId][field] = new Date(value) as never
-  } else {
-    editedEvents.value[eventId][field] = value as never
-  }
-}
-
-function getField(event: AppointmentSchedulerEvent, field: keyof AppointmentSchedulerEvent) {
-  return editedEvents.value[event.Id]?.[field] ?? event[field]
-}
-
-function formatDateTimeLocal(date: Date): string {
-  const d = new Date(date)
-  d.setMinutes(d.getMinutes() - d.getTimezoneOffset())
-  return d.toISOString().slice(0, 16)
-}
-
-// --- User löschen ---
-async function deleteUser(userId: number) {
-  try {
-    saveError.value = ''
-    saveMessage.value = ''
-    await UserService.delete(userId)
-    users.value = users.value.filter((u) => u.id !== userId)
-    delete appointmentsByUser.value[userId]
-    saveMessage.value = 'Benutzer gelöscht.'
-  } catch (e) {
-    console.error('Failed to delete user', e)
-    saveError.value = 'Benutzer konnte nicht gelöscht werden.'
-  }
-}
-
-// --- User hinzufügen ---
 async function addUser() {
-  if (!newUserName.value.trim()) return
-
   try {
-    saveError.value = ''
-    saveMessage.value = ''
-
-    const created = await UserService.create({
-      name: newUserName.value.trim(),
-      school: newUserSchool.value.trim(),
-      schoolClass: newUserSchoolClass.value.trim(),
-    })
-
+    const created = await UserService.register(newUser)
     users.value.push(created)
     appointmentsByUser.value[created.id] = []
-
-    newUserName.value = ''
-    newUserSchool.value = ''
-    newUserSchoolClass.value = ''
+    Object.assign(newUser, { name: '', email: '', password: '', school: '', schoolClass: '' })
     showAddUser.value = false
-    saveMessage.value = 'Benutzer erstellt.'
-  } catch (e) {
-    console.error('Failed to create user', e)
-    saveError.value = 'Benutzer konnte nicht erstellt werden.'
+    showMessage('Benutzer erstellt.')
+  } catch (error) {
+    showError('Benutzer konnte nicht erstellt werden (E-Mail schon vergeben?).', error)
   }
+}
+
+async function deleteUser(user: User) {
+  if (user.id === UserContext.userId) {
+    showError('Du kannst dich nicht selbst löschen.', null)
+    return
+  }
+  if (!confirm(`Benutzer "${user.name}" mit allen Terminen und Chats löschen?`)) return
+
+  try {
+    await UserService.delete(user.id)
+    users.value = users.value.filter((item) => item.id !== user.id)
+    delete appointmentsByUser.value[user.id]
+    showMessage('Benutzer gelöscht.')
+  } catch (error) {
+    showError('Benutzer konnte nicht gelöscht werden.', error)
+  }
+}
+
+// Start- oder Endzeit aus einem datetime-local-Feld übernehmen
+function setTime(
+  appointment: AppointmentSchedulerEvent,
+  field: 'StartTime' | 'EndTime',
+  event: Event,
+) {
+  const value = (event.target as HTMLInputElement).value
+  if (value) appointment[field] = new Date(value)
+}
+
+// eigene Termine geändert -> UserContext aktualisieren, damit die anderen Seiten stimmen
+function refreshOwnContext(userId: number) {
+  if (userId === UserContext.userId) void UserContext.reload()
+}
+
+function showMessage(text: string) {
+  errorMessage.value = ''
+  message.value = text
+}
+
+function showError(text: string, error: unknown) {
+  console.error(text, error)
+  message.value = ''
+  errorMessage.value = text
 }
 
 onMounted(loadAll)
@@ -167,7 +123,7 @@ onMounted(loadAll)
 
 <template>
   <div class="admin-view">
-    <section class="apple-hero p-4 p-md-5 rounded-4 mb-4">
+    <section class="page-hero p-4 p-md-5 rounded-4 mb-4">
       <div class="d-flex flex-column flex-lg-row align-items-lg-end justify-content-between gap-3">
         <div>
           <h1 class="display-6 fw-semibold mb-2">Admin-Übersicht</h1>
@@ -179,99 +135,97 @@ onMounted(loadAll)
       </div>
     </section>
 
-    <!-- Statusmeldungen -->
-    <div v-if="saveMessage" class="alert alert-success mb-4" role="status">{{ saveMessage }}</div>
-    <div v-if="saveError" class="alert alert-danger mb-4" role="alert">{{ saveError }}</div>
-    <div v-if="error" class="alert alert-danger mb-4" role="alert">{{ error }}</div>
+    <div v-if="message" class="alert alert-success mb-4" role="status">{{ message }}</div>
+    <div v-if="errorMessage" class="alert alert-danger mb-4" role="alert">{{ errorMessage }}</div>
 
     <!-- Neuen User hinzufügen -->
-    <section v-if="showAddUser" class="card glass-card mb-4">
-      <div class="card-body p-4">
+    <section v-if="showAddUser" class="card paper-card mb-4">
+      <form class="card-body p-4" @submit.prevent="addUser">
         <h2 class="h5 fw-semibold mb-3">Neuer Benutzer</h2>
         <div class="row g-3">
           <div class="col-12 col-md-4">
             <label class="form-label small text-secondary">Name</label>
-            <input v-model="newUserName" class="form-control" placeholder="Max Mustermann" />
+            <input
+              v-model="newUser.name"
+              class="form-control"
+              placeholder="Max Mustermann"
+              required
+            />
           </div>
           <div class="col-12 col-md-4">
+            <label class="form-label small text-secondary">E-Mail</label>
+            <input v-model="newUser.email" type="email" class="form-control" required />
+          </div>
+          <div class="col-12 col-md-4">
+            <label class="form-label small text-secondary">Passwort</label>
+            <input v-model="newUser.password" type="password" class="form-control" required />
+          </div>
+          <div class="col-12 col-md-6">
             <label class="form-label small text-secondary">Schule</label>
-            <input v-model="newUserSchool" class="form-control" placeholder="HTL Innsbruck" />
+            <input
+              v-model="newUser.school"
+              class="form-control"
+              placeholder="HTL Innsbruck"
+              required
+            />
           </div>
-          <div class="col-12 col-md-4">
+          <div class="col-12 col-md-6">
             <label class="form-label small text-secondary">Klasse</label>
-            <input v-model="newUserSchoolClass" class="form-control" placeholder="5AHIF" />
+            <input
+              v-model="newUser.schoolClass"
+              class="form-control"
+              placeholder="5AHIF"
+              required
+            />
           </div>
         </div>
-        <button class="btn btn-success mt-3" @click="addUser">Erstellen</button>
-      </div>
+        <button type="submit" class="btn btn-success mt-3">Erstellen</button>
+      </form>
     </section>
 
-    <!-- Ladezustand -->
     <div v-if="isLoading" class="text-secondary small mb-4">Daten werden geladen ...</div>
 
-    <!-- User-Spalten -->
+    <!-- eine Spalte pro User -->
     <div v-else class="admin-columns">
-      <div v-for="user in users" :key="user.id" class="admin-user-column card glass-card">
-        <!-- User-Header -->
+      <div v-for="user in users" :key="user.id" class="admin-user-column card paper-card">
         <div class="card-body pb-2 d-flex justify-content-between align-items-start">
           <div>
             <h2 class="h5 fw-semibold mb-0">{{ user.name }}</h2>
             <p class="text-secondary small mb-0">{{ user.school }} · {{ user.schoolClass }}</p>
-            <p class="text-secondary small mb-0">ID: {{ user.id }}</p>
+            <p class="text-secondary small mb-0">ID: {{ user.id }} · {{ user.email }}</p>
           </div>
           <button
             class="btn btn-sm btn-outline-danger"
             title="Benutzer löschen"
-            @click="deleteUser(user.id)"
+            @click="deleteUser(user)"
           >
             &times;
           </button>
         </div>
 
-        <!-- Termine -->
         <div class="card-body pt-0">
           <div v-if="!appointmentsByUser[user.id]?.length" class="text-secondary small">
             Keine Termine.
           </div>
 
           <div
-            v-for="event in appointmentsByUser[user.id]"
-            :key="event.Id"
+            v-for="appointment in appointmentsByUser[user.id]"
+            :key="appointment.Id"
             class="admin-appointment-card mb-3 p-3 rounded-3 border position-relative"
           >
-            <!-- X-Button -->
             <button
               class="btn-close position-absolute top-0 end-0 m-2"
               title="Termin löschen"
-              @click="deleteAppointment(user.id, event.Id)"
+              @click="deleteAppointment(user.id, appointment.Id)"
             />
 
-            <!-- Felder -->
             <div class="mb-2">
               <label class="form-label small text-secondary mb-1">Titel</label>
-              <input
-                class="form-control form-control-sm"
-                :value="getField(event, 'Subject')"
-                @input="setField(event.Id, 'Subject', ($event.target as HTMLInputElement).value)"
-              />
-            </div>
-            <div class="mb-2">
-              <label class="form-label small text-secondary mb-1">Beschreibung</label>
-              <input
-                class="form-control form-control-sm"
-                :value="getField(event, 'Description')"
-                @input="
-                  setField(event.Id, 'Description', ($event.target as HTMLInputElement).value)
-                "
-              />
+              <input v-model="appointment.Subject" class="form-control form-control-sm" />
             </div>
             <div class="mb-2">
               <label class="form-label small text-secondary mb-1">Ort</label>
-              <input
-                class="form-control form-control-sm"
-                :value="getField(event, 'Location')"
-                @input="setField(event.Id, 'Location', ($event.target as HTMLInputElement).value)"
-              />
+              <input v-model="appointment.Location" class="form-control form-control-sm" />
             </div>
             <div class="row g-2 mb-3">
               <div class="col-6">
@@ -279,10 +233,8 @@ onMounted(loadAll)
                 <input
                   type="datetime-local"
                   class="form-control form-control-sm"
-                  :value="formatDateTimeLocal(event.StartTime)"
-                  @input="
-                    setField(event.Id, 'StartTime', ($event.target as HTMLInputElement).value)
-                  "
+                  :value="formatLocalDateTime(appointment.StartTime)"
+                  @change="setTime(appointment, 'StartTime', $event)"
                 />
               </div>
               <div class="col-6">
@@ -290,16 +242,15 @@ onMounted(loadAll)
                 <input
                   type="datetime-local"
                   class="form-control form-control-sm"
-                  :value="formatDateTimeLocal(event.EndTime)"
-                  @input="setField(event.Id, 'EndTime', ($event.target as HTMLInputElement).value)"
+                  :value="formatLocalDateTime(appointment.EndTime)"
+                  @change="setTime(appointment, 'EndTime', $event)"
                 />
               </div>
             </div>
 
             <button
               class="btn btn-sm btn-primary w-100"
-              :disabled="!editedEvents[event.Id]"
-              @click="saveAppointment(user.id, event)"
+              @click="saveAppointment(user.id, appointment)"
             >
               Speichern
             </button>

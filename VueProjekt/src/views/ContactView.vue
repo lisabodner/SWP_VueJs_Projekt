@@ -1,14 +1,14 @@
 <script setup lang="ts">
 const contactChannels = [
   { label: 'Telefon', value: '+43 1 234 56 78' },
-  { label: 'E-Mail', value: 'kontakt@vuebasics.at' },
+  { label: 'E-Mail', value: 'kontakt@planpal.at' },
   { label: 'Adresse', value: 'Musterstrasse 12, 1010 Wien' },
 ]
 </script>
 
 <template>
   <article class="contact-view">
-    <section class="apple-hero p-4 p-md-5 rounded-4 mb-4">
+    <section class="page-hero p-4 p-md-5 rounded-4 mb-4">
       <h1 class="h3 mb-3">Kontakt</h1>
       <p class="text-secondary mb-0">
         Du hast Fragen zu unserem Projekt? Wir freuen uns auf deine Nachricht.
@@ -17,7 +17,7 @@ const contactChannels = [
 
     <section class="row g-3">
       <div class="col-12 col-md-6">
-        <div class="card glass-card h-100">
+        <div class="card paper-card h-100">
           <div class="card-body">
             <h2 class="h5 mb-3">Kontaktinformationen</h2>
             <dl class="mb-0">
@@ -31,7 +31,7 @@ const contactChannels = [
       </div>
 
       <div class="col-12 col-md-6">
-        <div class="card glass-card h-100">
+        <div class="card paper-card h-100">
           <div class="card-body">
             <h2 class="h5 mb-3">Schreib uns</h2>
             <form class="row g-3">
